@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hacker Simulator</title>
+
+<style>
+body{
+  margin:0;
+  background:#000;
+  color:#00ffcc;
+  font-family: monospace;
+}
+
+#container{
+  max-width:800px;
+  margin:auto;
+  padding:20px;
+}
+
+h1{
+  text-align:center;
+  color:#00ffaa;
+  text-shadow:0 0 15px #00ffaa;
+}
+
+#panel{
+  border:1px solid #00ffcc;
+  border-radius:15px;
+  padding:20px;
+  box-shadow:0 0 25px #00ffcc55;
+  background:linear-gradient(180deg,#020b10,#000);
+}
+
+#speaker{color:#ffaa00;margin-bottom:10px;}
+#text{min-height:120px;line-height:1.7;}
+
+button{
+  width:100%;
+  margin-top:10px;
+  padding:12px;
+  background:#00ffcc;
+  border:none;
+  border-radius:10px;
+  font-size:16px;
+  cursor:pointer;
+}
+
+button.danger{background:#ff4444;color:#fff;}
+button.safe{background:#00ffaa;}
+
+#stats{
+  margin-top:10px;
+  font-size:14px;
+  color:#888;
+}
+
+#premium{
+  margin-top:15px;
+  padding:10px;
+  border:1px dashed #ffaa00;
+  text-align:center;
+}
+</style>
+</head>
+<body>
+<div id="container">
+<h1>🕶️ Hacker Simulator</h1>
+
+<div id="panel">
+  <div id="speaker"></div>
+  <div id="text"></div>
+</div>
+
+<div id="stats"></div>
+
+<div id="premium">
+  <button onclick="window.open('https://www.buymeacoffee.com/اسمك','_blank')">
+  ☕ دعم وفتح التسهيلات
+  </button>
+</div>
+</div>
+
+<script>
+let game = JSON.parse(localStorage.getItem("hackerGame")) || {
+  level:1,
+  xp:0,
+  suspicion:0,
+  premium:false
+};
+
+function save(){ localStorage.setItem("hackerGame",JSON.stringify(game)); }
+
+function show(speaker,text,buttons){
+  document.getElementById("speaker").innerText=speaker;
+  document.getElementById("text").innerHTML=text;
+  document.querySelectorAll("#panel button").forEach(b=>b.remove());
+  buttons.forEach(b=>{
+    let btn=document.createElement("button");
+    btn.innerText=b.text;
+    btn.className=b.class||"";
+    btn.onclick=b.action;
+    document.getElementById("panel").appendChild(btn);
+  });
+  // stats
+  document.getElementById("stats").innerText=
+    `المستوى: ${game.level} | XP: ${game.xp} | الشبهة: ${game.suspicion}` +
+    (game.premium?" | Premium ON":"");
+  save();
+}
+
+function start(){
+  show("🕴️ Shadow",
+  "أهلاً بك في مهمة رقم "+game.level+"… مستعد؟",
+  [{text:"ابدأ المهمة",action:mission}]);
+}
+
+function mission(){
+  let buttons=[
+    {text:"اختراق هادئ",class:"safe",action:stealth},
+    {text:"هجوم مباشر",class:"danger",action:attack}
+  ];
+  // إذا اشتراها اللاعب نضيف زر تسهيلات إضافية
+  if(game.premium){
+    buttons.push({text:"استخدام أداة Premium",class:"safe",action:premiumTool});
+  }
+  show("🧑‍💼 العميل",
+       "أريد استرجاع بيانات سرية… اختر طريقك:",
+       buttons);
+}
+
+function stealth(){ game.xp+=10; success("تم الاختراق بهدوء دون ضجيج."); }
+function attack(){ game.suspicion+=2; game.suspicion>=3 ? fail() : success("نجحت لكن تركت أثر."); }
+function premiumTool(){ game.xp+=20; success("استخدمت أداة Premium بنجاح! +XP مضاعف"); }
+
+function success(msg){
+  show("💻 النظام","✅ "+msg+"<br>+XP",
+      [{text:"المستوى التالي",action:next}]);
+}
+
+function next(){ game.level++; game.suspicion=0; start(); }
+function fail(){
+  show("🚓 Cyber Police",
+       "❌ تم تعقبك… انتهت اللعبة.",
+       [{text:"إعادة من البداية",action:()=>{localStorage.removeItem("hackerGame"); location.reload();}}]);
+}
+
+start();
+</script>
+</body>
+</html>
